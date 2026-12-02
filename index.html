@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3a5a78">
+  <title>Дневник</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="backup-banner" class="banner" style="display:none">
+    <span class="banner-text">Резервная копия не делалась давно.</span>
+    <button id="banner-export">Скачать</button>
+    <button id="banner-dismiss">×</button>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <h1>Дневник</h1>
+      <div class="sidebar-status" id="sync-indicator">Данные только в браузере</div>
+
+      <button id="add-section">+ Раздел</button>
+      <ul id="sections"></ul>
+
+      <div class="sidebar-group">
+        <div class="group-title">Данные</div>
+        <button id="btn-snapshots">Снимки</button>
+        <button id="btn-export">Экспорт</button>
+        <button id="btn-import">Импорт</button>
+        <button id="btn-fs-link">Связать с папкой</button>
+        <input type="file" id="import-file" hidden accept="application/json">
+      </div>
+
+      <div class="sidebar-group">
+        <div class="group-title">Напоминания</div>
+        <button id="btn-reminders">Все напоминания</button>
+      </div>
+    </aside>
+
+    <section class="list">
+      <div class="list-header">
+        <h2 id="current-section">Личное</h2>
+        <button id="add-note">+ Заметка</button>
+      </div>
+      <ul id="notes"></ul>
+    </section>
+
+    <section class="editor">
+      <input id="note-title" placeholder="Заголовок">
+
+      <div class="toolbar">
+        <button data-cmd="bold" title="Жирный"><b>Ж</b></button>
+        <button data-cmd="italic" title="Курсив"><i>К</i></button>
+        <button data-cmd="underline" title="Подчёркнутый"><u>Ч</u></button>
+        <select id="format-block">
+          <option value="p">Абзац</option>
+          <option value="h1">Заголовок 1</option>
+          <option value="h2">Заголовок 2</option>
+          <option value="h3">Заголовок 3</option>
+          <option value="blockquote">Цитата</option>
+        </select>
+        <button data-cmd="insertUnorderedList">• Список</button>
+        <button data-cmd="insertOrderedList">1. Список</button>
+        <button id="insert-table">Таблица</button>
+        <button id="add-row">+ Строка</button>
+        <button id="add-col">+ Столбец</button>
+      </div>
+
+      <button id="backup-version-btn" class="backup-version-btn" style="display:none"></button>
+      <div id="editor" contenteditable="true" spellcheck="true"></div>
+
+      <div class="reminder-bar">
+        <label>Напомнить: <input type="datetime-local" id="reminder-at"></label>
+        <button id="set-reminder">Сохранить напоминание</button>
+        <button id="clear-reminder">Убрать</button>
+        <span id="save-status"></span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Модалка: экспорт -->
+  <div id="export-modal" class="modal" style="display:none">
+    <div class="modal-content">
+      <h3>Экспорт</h3>
+      <p>Выберите формат:</p>
+      <div class="modal-actions">
+        <button data-export="full">Полный .json<br><small>всё, для импорта обратно</small></button>
+        <button data-export="notes">Только заметки .json<br><small>без настроек</small></button>
+        <button data-export="md">Markdown .md<br><small>для чтения в любом редакторе</small></button>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('export-modal').style.display='none'">Отмена</button>
+    </div>
+  </div>
+
+  <!-- Модалка: снапшоты -->
+  <div id="snapshots-modal" class="modal" style="display:none">
+    <div class="modal-content">
+      <h3>Автоснапшоты</h3>
+      <div id="snapshots-list">Загрузка...</div>
+      <button class="modal-close" id="snapshots-close">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Модалка: подключение папки, где уже есть файл -->
+  <div id="folder-modal" class="modal" style="display:none">
+    <div class="modal-content">
+      <h3>В папке уже есть dnevnik.json</h3>
+      <p>Что сделать с данными?</p>
+      <div class="modal-actions column">
+        <button data-fs-choice="merge">Объединить <small>(рекомендуется)</small></button>
+        <button data-fs-choice="remote">Взять из папки <small>(заменить локальные)</small></button>
+        <button data-fs-choice="local">Перезаписать папку <small>(локальные поверх)</small></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="snapshots.js"></script>
+  <script src="fs-access.js"></script>
+  <script src="reminders.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
